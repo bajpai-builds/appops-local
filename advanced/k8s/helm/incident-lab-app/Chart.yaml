@@ -1,0 +1,6 @@
+apiVersion: v2
+name: incident-lab-app
+description: Hardened Cloud Incident Response & Observability Lab Helm chart
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

@@ -1,0 +1,8 @@
+route:
+  receiver: local-only
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 4h
+receivers:
+  - name: local-only
+# No email, Slack, or PagerDuty configured. View alerts at localhost:9093.

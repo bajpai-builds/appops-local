@@ -1,0 +1,37 @@
+﻿storageclass.storage.k8s.io/local-dr-storage created
+persistentvolume/dr-local-pv created
+namespace/adv-dr-demo created
+persistentvolumeclaim/dr-pvc created
+deployment.apps/dr-app created
+PRE_BACKUP_SHA256=95d83056322f666b1a5a53c1be224ce378da3b2cfd27446c37d5f8a9c1b1c9c2
+NAME              STATUS    CREATED                         SCHEDULE    BACKUP TTL   LAST BACKUP   SELECTOR   PAUSED
+adv-dr-schedule   Enabled   2026-12-17 20:58:18 +0530 IST   @every 1h   24h0m0s      n/a           <none>     false
+
+Backup request "adv-dr-backup-04" submitted successfully.
+Waiting for backup to complete. You may safely press ctrl-c to stop waiting - your backup will continue in the background.
+.....
+Backup completed with status: Completed. You may check for more information using the commands `velero backup describe adv-dr-backup-04` and `velero backup logs adv-dr-backup-04`.
+BACKUP_DURATION_SECONDS=5.59
+=== POD VOLUME BACKUPS ===
+NAME                     STATUS      STARTED   BYTES DONE   TOTAL BYTES   INCREMENTAL BYTES   STORAGE LOCATION   AGE   NODE   UPLOADER
+adv-dr-backup-04-rmh5s   Completed   4s        32           32            32                  default            5s           kopia
+
+=== SIMULATING TOTAL LOSS (DELETE NAMESPACE + PV + WIPE SOURCE DISK) ===
+namespace "adv-dr-demo" deleted
+persistentvolume "dr-local-pv" deleted
+storageclass.storage.k8s.io/local-dr-storage unchanged
+persistentvolume/dr-local-pv created
+Restore request "adv-dr-restore-04" submitted successfully.
+Waiting for restore to complete. You may safely press ctrl-c to stop waiting - your restore will continue in the background.
+.....
+Restore completed with status: Completed. You may check for more information using the commands `velero restore describe adv-dr-restore-04` and `velero restore logs adv-dr-restore-04`.
+=== POD VOLUME RESTORES ===
+NAME                      STATUS      STARTED   BYTES DONE   TOTAL BYTES   STORAGE LOCATION   AGE   NODE                                  UPLOADER TYPE
+adv-dr-restore-04-9nsjl   Completed   3s        32           32            default            6s    incident-lab-advanced-control-plane   kopia
+
+POST_RESTORE_SHA256=95d83056322f666b1a5a53c1be224ce378da3b2cfd27446c37d5f8a9c1b1c9c2
+SHA256_MATCH=True
+POST_RESTORE_CONTENT=fictional-dr-payload-record-001
+RESTORE_DURATION_SECONDS=6.26
+MEASURED_RTO_SECONDS=54.34
+CONFIGURED_SCHEDULE_RPO=1h (@every 1h schedule; manual pre-disaster backup gave 0s data loss for this drill)

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+credentials*
+*.key
+*.pem
+*.log
+.DS_Store
+.backups/
+.venv/
+*.egg-info/
+.venv-sec/
+.appops/
+appops.yaml
+tools/

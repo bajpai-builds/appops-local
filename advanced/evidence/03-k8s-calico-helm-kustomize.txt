@@ -1,0 +1,165 @@
+﻿=== HELM NAMESPACE RESOURCES ===
+NAME                           READY   STATUS    RESTARTS   AGE
+pod/adv-app-7f7b59bcb4-6cxcj   1/1     Running   0          25s
+pod/adv-app-7f7b59bcb4-8zb7j   1/1     Running   0          25s
+
+NAME              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/adv-app   ClusterIP   10.96.43.226   <none>        8000/TCP   25s
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/adv-app-data   Bound    pvc-483d6565-c12f-4953-a756-5e63fca4806d   64Mi       RWO            standard       <unset>                 26s
+
+NAME                                     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/adv-app-pdb   1               N/A               1                     26s
+
+NAME                                              REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/adv-app-hpa   Deployment/adv-app   cpu: <unknown>/80%   2         4         2          25s
+
+NAME                          REQUEST                                                                                      LIMIT                                             AGE
+resourcequota/adv-app-quota   persistentvolumeclaims: 1/4, pods: 2/8, requests.cpu: 100m/1, requests.memory: 128Mi/768Mi   limits.cpu: 500m/2, limits.memory: 512Mi/1536Mi   26s
+
+NAME                        CREATED AT
+limitrange/adv-app-limits   2026-12-17T15:21:30Z
+
+NAME                                             POD-SELECTOR   AGE
+networkpolicy.networking.k8s.io/adv-app-netpol   app=adv-app    26s
+
+NAME                        AGE
+serviceaccount/adv-app-sa   26s
+serviceaccount/default      27s
+
+NAME                                                   CREATED AT
+role.rbac.authorization.k8s.io/adv-app-config-reader   2026-12-17T15:21:31Z
+
+NAME                                                                  ROLE                         AGE
+rolebinding.rbac.authorization.k8s.io/adv-app-config-reader-binding   Role/adv-app-config-reader   25s
+
+=== KUSTOMIZE HARDENED RESOURCES ===
+NAME                                          READY   STATUS    RESTARTS   AGE
+pod/incident-lab-kustomize-7bfc957947-dqzxc   1/1     Running   0          11s
+pod/incident-lab-kustomize-7bfc957947-r5kn7   1/1     Running   0          11s
+
+NAME                             TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)    AGE
+service/incident-lab-kustomize   ClusterIP   10.96.6.56   <none>        8000/TCP   11s
+
+NAME                                                STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/incident-lab-kustomize-data   Bound    pvc-89d788b1-af44-4516-b2a7-0894b2743eee   64Mi       RWO            standard       <unset>                 11s
+
+NAME                                                    MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/incident-lab-kustomize-pdb   1               N/A               1                     11s
+
+NAME                                         REQUEST                                                                                      LIMIT                                          AGE
+resourcequota/incident-lab-kustomize-quota   persistentvolumeclaims: 1/4, pods: 2/6, requests.cpu: 100m/1, requests.memory: 128Mi/512Mi   limits.cpu: 500m/2, limits.memory: 512Mi/1Gi   11s
+
+NAME                                                            POD-SELECTOR                 AGE
+networkpolicy.networking.k8s.io/incident-lab-kustomize-netpol   app=incident-lab-kustomize   11s
+
+=== NETWORKPOLICY PERMITTED TEST (access=allowed-client) ===
+kubectl : error: Invalid JSON Patch
+At line:20 char:10
++ $out += (kubectl -n incident-lab-helm run netpol-allow --rm -i --rest ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: Invalid JSON Patch:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+=== NETWORKPOLICY DENIED TEST (access=denied-client) ===
+kubectl : error: Invalid JSON Patch
+At line:23 char:10
++ $out += (kubectl -n incident-lab-helm run netpol-deny --rm -i --resta ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: Invalid JSON Patch:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+=== READINESS PROBE FAILURE TEST (0/1 READY, 0 RESTARTS) ===
+NAME                       READY   STATUS    RESTARTS   AGE
+adv-app-7f7b59bcb4-6cxcj   0/1     Running   0          43s
+adv-app-7f7b59bcb4-8zb7j   1/1     Running   0          43s
+
+=== AFTER READINESS RECOVERY ===
+NAME                       READY   STATUS    RESTARTS   AGE
+adv-app-7f7b59bcb4-6cxcj   1/1     Running   0          53s
+adv-app-7f7b59bcb4-8zb7j   1/1     Running   0          53s
+
+=== HELM UPGRADE & ROLLBACK TEST ===
+Release "adv-app" has been upgraded. Happy Helming!
+NAME: adv-app
+LAST DEPLOYED: Thu Dec 17 20:52:24 2026
+NAMESPACE: incident-lab-helm
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NAME                       READY   STATUS    RESTARTS   AGE
+adv-app-7f7b59bcb4-6cxcj   1/1     Running   0          60s
+adv-app-7f7b59bcb4-8zb7j   1/1     Running   0          60s
+adv-app-7f7b59bcb4-rmfc2   1/1     Running   0          6s
+
+Rollback was a success! Happy Helming!
+REVISION	UPDATED                 	STATUS    	CHART                 	APP VERSION	DESCRIPTION     
+1       	Thu Dec 17 20:51:30 2026	superseded	incident-lab-app-0.1.0	1.0.0      	Install complete
+2       	Thu Dec 17 20:52:24 2026	superseded	incident-lab-app-0.1.0	1.0.0      	Upgrade complete
+3       	Thu Dec 17 20:52:31 2026	deployed  	incident-lab-app-0.1.0	1.0.0      	Rollback to 1   
+
+NAME                       READY   STATUS        RESTARTS   AGE
+adv-app-7f7b59bcb4-6cxcj   1/1     Running       0          61s
+adv-app-7f7b59bcb4-8zb7j   1/1     Running       0          61s
+adv-app-7f7b59bcb4-rmfc2   1/1     Terminating   0          7s
+
+=== PERMITTED POD (access=allowed-client) ===
+NAME           READY   STATUS      RESTARTS   AGE   IP              NODE                                  NOMINATED NODE   READINESS GATES
+netpol-allow   0/1     Completed   0          9s    192.168.48.76   incident-lab-advanced-control-plane   <none>           <none>
+
+ALLOW_HTTP=200 {"status":"ok"}
+
+
+=== DENIED POD (access=denied-client) ===
+NAME          READY   STATUS   RESTARTS   AGE   IP              NODE                                  NOMINATED NODE   READINESS GATES
+netpol-deny   0/1     Error    0          8s    192.168.48.77   incident-lab-advanced-control-plane   <none>           <none>
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1357, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/local/lib/python3.12/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.12/http/client.py", line 1141, in _send_output
+    self.send(msg)
+  File "/usr/local/lib/python3.12/http/client.py", line 1085, in send
+    self.connect()
+  File "/usr/local/lib/python3.12/http/client.py", line 1051, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1386, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1360, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error timed out>
+

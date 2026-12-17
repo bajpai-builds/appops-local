@@ -1,0 +1,9 @@
+{
+  "name": "appops-node-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zero-dependency Node.js HTTP sample for AppOps Local onboarding",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,71 @@
+﻿namespace/velero-demo-ns created
+configmap/demo-config created
+deployment.apps/demo-web created
+service/demo-web created
+Waiting for deployment "demo-web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "demo-web" successfully rolled out
+=== PRE-BACKUP RESOURCES ===
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/demo-web-796978d958-7qntc   1/1     Running   0          1s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/demo-web   ClusterIP   10.96.108.193   <none>        8000/TCP   1s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/demo-web   1/1     1            1           1s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/demo-web-796978d958   1         1         1       1s
+
+NAME                         DATA   AGE
+configmap/demo-config        2      1s
+configmap/kube-root-ca.crt   1      1s
+
+Backup request "velero-demo-backup-01" submitted successfully.
+Waiting for backup to complete. You may safely press ctrl-c to stop waiting - your backup will continue in the background.
+
+Backup completed with status: Completed. You may check for more information using the commands `velero backup describe velero-demo-backup-01` and `velero backup logs velero-demo-backup-01`.
+=== BACKUP STATUS ===
+NAME                    STATUS      ERRORS   WARNINGS   CREATED                         EXPIRES   STORAGE LOCATION   QUEUE POSITION   SELECTOR
+velero-demo-backup-01   Completed   0        0          2026-12-17 19:54:43 +0530 IST   29d       default                             <none>
+
+=== SIMULATE DISASTER: DELETE NAMESPACE ===
+namespace "velero-demo-ns" deleted
+Namespace check after delete: kubectl : Error from server (NotFound): namespaces "velero-demo-ns" not found
+At line:91 char:12
++ $nsCheck = kubectl get namespace velero-demo-ns 2>&1 | Out-String
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error from serv...o-ns" not found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+=== RESTORE FROM BACKUP ===
+Restore request "velero-demo-restore-01" submitted successfully.
+Waiting for restore to complete. You may safely press ctrl-c to stop waiting - your restore will continue in the background.
+
+Restore completed with status: Completed. You may check for more information using the commands `velero restore describe velero-demo-restore-01` and `velero restore logs velero-demo-restore-01`.
+NAME                     BACKUP                  STATUS      STARTED                         COMPLETED                       ERRORS   WARNINGS   CREATED                         SELECTOR
+velero-demo-restore-01   velero-demo-backup-01   Completed   2026-12-17 19:54:54 +0530 IST   2026-12-17 19:54:55 +0530 IST   0        1          2026-12-17 19:54:54 +0530 IST   <none>
+
+Waiting for deployment "demo-web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "demo-web" successfully rolled out
+=== POST-RESTORE RESOURCES ===
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/demo-web-796978d958-7qntc   1/1     Running   0          1s
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/demo-web   ClusterIP   10.96.251.84   <none>        8000/TCP   1s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/demo-web   1/1     1            1           1s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/demo-web-796978d958   1         1         1       1s
+
+NAME                         DATA   AGE
+configmap/demo-config        2      1s
+configmap/kube-root-ca.crt   1      1s
+
+=== POST-RESTORE CONFIGMAP DATA ===
+{"mode":"fictional-dr-drill","owner":"lab-sre"}
+

@@ -1,0 +1,59 @@
+# AppOps Local — Example Declarative Configuration
+# Copy to appops.yaml or generate interactively using: appops init
+# Never put real passwords, tokens, or API keys in this file.
+
+project: my-appops-workspace
+environment: local
+hardware_profile: basic-8gb  # basic-8gb | recommended-16gb | advanced-32gb
+
+modules:
+  metrics: true
+  logs: false
+  tracing: false
+  testing: false
+  security: false
+
+ports:
+  control_ui: 8085
+  prometheus: 9090
+  alertmanager: 9093
+  grafana: 3000
+  blackbox: 9115
+  loki: 3100
+  tempo: 3200
+  otel_http: 4318
+  alloy: 12345
+
+applications: []
+# Example URL-only public website:
+# - name: my-public-site
+#   type: website
+#   mode: url
+#   target_scope: public
+#   base_url: https://example.com
+#   health_path: /
+#   expected_status: [200]
+#   interval_seconds: 15
+#   timeout_seconds: 5
+#   tls_expiry_warning_days: 14
+#   slo:
+#     availability_target: 0.99
+#     latency_p95_ms: 500
+#     window_days: 7
+#     is_training_slo: true
+#
+# Example Local Flask / Docker app:
+# - name: local-flask-app
+#   type: flask
+#   mode: docker
+#   target_scope: local
+#   base_url: http://127.0.0.1:8000
+#   health_path: /health
+#   metrics_path: /metrics
+#   expected_status: [200]
+#   interval_seconds: 10
+#   timeout_seconds: 3
+#   docker:
+#     network: appops-net
+#     service_name: app
+#     port: 8000

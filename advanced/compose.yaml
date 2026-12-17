@@ -1,0 +1,300 @@
+networks:
+  observability-net:
+    driver: bridge
+
+volumes:
+  lab_logs:
+
+services:
+  log-init:
+    image: python:3.12-slim
+    profiles: ["core", "logging", "tracing"]
+    command: ["python", "-c", "import os; os.makedirs('/var/log/lab', exist_ok=True); os.chown('/var/log/lab', 65534, 65534); os.chmod('/var/log/lab', 0o755)"]
+    volumes:
+      - lab_logs:/var/log/lab
+    networks:
+      - observability-net
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - FOWNER
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+
+  app:
+    build: ./app
+    profiles: ["core", "logging", "tracing"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SIMULATE_TOKEN: ${SIMULATE_TOKEN:?Set SIMULATE_TOKEN in .env}
+      APP_LOG_FILE: /var/log/lab/app.jsonl
+      OTEL_SERVICE_NAME: cloud-incident-lab-advanced
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+    depends_on:
+      log-init:
+        condition: service_completed_successfully
+    volumes:
+      - lab_logs:/var/log/lab
+    networks:
+      - observability-net
+    read_only: true
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,size=16m,uid=65534,gid=65534"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.50"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/metrics', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  synthetic:
+    build: ./synthetic
+    profiles: ["core", "logging", "tracing"]
+    environment:
+      TARGET_URL: http://app:8000/health
+      PROBE_LOG_FILE: /var/log/lab/synthetic.jsonl
+    depends_on:
+      log-init:
+        condition: service_completed_successfully
+      app:
+        condition: service_healthy
+    volumes:
+      - lab_logs:/var/log/lab
+    networks:
+      - observability-net
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.25"
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9101/metrics', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    profiles: ["core", "logging", "tracing"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "rm -f /tmp/logpipe && mkfifo /tmp/logpipe && tee -a /var/log/lab/prometheus.jsonl < /tmp/logpipe & exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --web.console.libraries=/usr/share/prometheus/console_libraries --web.console.templates=/usr/share/prometheus/consoles --log.format=json > /tmp/logpipe 2>&1"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - lab_logs:/var/log/lab
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      log-init:
+        condition: service_completed_successfully
+      app:
+        condition: service_healthy
+      synthetic:
+        condition: service_healthy
+      alertmanager:
+        condition: service_healthy
+    networks:
+      - observability-net
+    read_only: true
+    tmpfs:
+      - "/prometheus:rw,noexec,nosuid,size=128m,uid=65534,gid=65534"
+      - "/tmp:rw,noexec,nosuid,size=8m,uid=65534,gid=65534"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.50"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/healthy"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    profiles: ["core", "logging", "tracing"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "rm -f /tmp/logpipe && mkfifo /tmp/logpipe && tee -a /var/log/lab/alertmanager.jsonl < /tmp/logpipe & exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager --log.format=json > /tmp/logpipe 2>&1"
+    volumes:
+      - ../monitoring/alertmanager:/etc/alertmanager:ro
+      - lab_logs:/var/log/lab
+    ports:
+      - "127.0.0.1:9093:9093"
+    depends_on:
+      log-init:
+        condition: service_completed_successfully
+    networks:
+      - observability-net
+    read_only: true
+    tmpfs:
+      - "/alertmanager:rw,noexec,nosuid,size=32m,uid=65534,gid=65534"
+      - "/tmp:rw,noexec,nosuid,size=8m,uid=65534,gid=65534"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.25"
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9093/-/healthy"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  loki:
+    image: grafana/loki:3.7.11
+    profiles: ["logging"]
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    volumes:
+      - ./monitoring/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+    ports:
+      - "127.0.0.1:3100:3100"
+    networks:
+      - observability-net
+    read_only: true
+    tmpfs:
+      - "/tmp/loki:rw,noexec,nosuid,size=128m,uid=10001,gid=10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.50"
+    mem_limit: 256m
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    profiles: ["logging"]
+    user: "65534:65534"
+    command:
+      - "run"
+      - "/etc/alloy/config.alloy"
+      - "--storage.path=/var/lib/alloy/data"
+      - "--server.http.listen-addr=0.0.0.0:12345"
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - lab_logs:/var/log/lab:ro
+    ports:
+      - "127.0.0.1:12345:12345"
+    depends_on:
+      log-init:
+        condition: service_completed_successfully
+      loki:
+        condition: service_started
+    networks:
+      - observability-net
+    read_only: true
+    tmpfs:
+      - "/var/lib/alloy:rw,noexec,nosuid,size=32m,uid=65534,gid=65534"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.25"
+    mem_limit: 192m
+
+  tempo:
+    image: grafana/tempo:3.1.2
+    profiles: ["tracing"]
+    command: ["-config.file=/etc/tempo/tempo-config.yaml"]
+    volumes:
+      - ./monitoring/tempo/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+    ports:
+      - "127.0.0.1:3200:3200"
+    networks:
+      - observability-net
+    read_only: true
+    tmpfs:
+      - "/var/tempo:rw,noexec,nosuid,size=128m,uid=10001,gid=10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.50"
+    mem_limit: 256m
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.167.0
+    profiles: ["tracing"]
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./monitoring/otel/otel-collector-config.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:4318:4318"
+    depends_on:
+      tempo:
+        condition: service_started
+    networks:
+      - observability-net
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.25"
+    mem_limit: 192m
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    profiles: ["core", "logging", "tracing"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?Set GF_SECURITY_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks:
+      - observability-net
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.50"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["loadtest"]
+    command: ["run", "/scripts/k6_load.js"]
+    environment:
+      TARGET_BASE_URL: http://app:8000
+      K6_VUS: ${K6_VUS:-10}
+      K6_DURATION: ${K6_DURATION:-15s}
+    volumes:
+      - ./loadtest:/scripts:ro
+    networks:
+      - observability-net
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.50"
+    mem_limit: 256m

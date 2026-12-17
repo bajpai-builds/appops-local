@@ -1,0 +1,11 @@
+PASS unauthenticated /simulate/fail -> HTTP 401 {'error': 'unauthorized'}
+PASS invalid token /simulate/fail -> HTTP 401 {'error': 'unauthorized'}
+PASS unauthenticated /simulate/slow -> HTTP 401 {'error': 'unauthorized'}
+PASS invalid input /simulate/fail?enabled=invalid -> HTTP 400 {'error': "enabled must be '0' or '1'"}
+PASS invalid input /simulate/slow?seconds=abc -> HTTP 400 {'error': 'invalid seconds'}
+PASS invalid input /simulate/slow?seconds=99 -> HTTP 400 {'error': 'seconds must be a finite number between 0 and 5'}
+PASS invalid input /simulate/slow?seconds=-1 -> HTTP 400 {'error': 'seconds must be a finite number between 0 and 5'}
+PASS invalid input /simulate/slow?seconds=nan -> HTTP 400 {'error': 'seconds must be a finite number between 0 and 5'}
+PASS concurrent /simulate/slow?seconds=4 (4.0s) did not block /health (latencies=[0.0, 0.016, 0.0])
+PASS brief 7s outage did not fire SyntheticURLDown (state=pending)
+PASS post-test baseline /health=200 and synthetic_url_up=1

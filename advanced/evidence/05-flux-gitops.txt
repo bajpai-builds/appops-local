@@ -1,0 +1,20 @@
+﻿gitrepository.source.toolkit.fluxcd.io/incident-lab-gitops created
+kustomization.kustomize.toolkit.fluxcd.io/incident-lab-gitops-app unchanged
+=== COMMIT 1 RECONCILED ===
+NAME               	REVISION          	SUSPENDED	READY	MESSAGE                                           
+incident-lab-gitops	main@sha1:6b903c22	False    	True 	stored artifact for revision 'main@sha1:6b903c22'	
+
+NAME                   	REVISION          	SUSPENDED	READY	MESSAGE                              
+incident-lab-gitops-app	main@sha1:6b903c22	False    	True 	Applied revision: main@sha1:6b903c22	
+
+NAME                               READY   STATUS    RESTARTS   AGE
+gitops-demo-app-5cdcfd5d77-4trz8   1/1     Running   0          6s
+
+=== COMMIT 2 RECONCILED (replicas=2) ===
+NAME                   	REVISION          	SUSPENDED	READY	MESSAGE                              
+incident-lab-gitops-app	main@sha1:81fe4eb3	False    	True 	Applied revision: main@sha1:81fe4eb3	
+
+NAME                               READY   STATUS    RESTARTS   AGE
+gitops-demo-app-5cdcfd5d77-4trz8   1/1     Running   0          13s
+gitops-demo-app-5cdcfd5d77-s8wb8   1/1     Running   0          6s
+

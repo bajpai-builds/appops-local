@@ -1,0 +1,18 @@
+groups:
+  - name: demo-availability
+    rules:
+      - alert: SyntheticURLDown
+        expr: synthetic_url_up == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Synthetic URL check is failing"
+          description: "Check the application and follow docs/RUNBOOK.md"
+      - alert: DemoAppMetricsUnavailable
+        expr: up{job="demo-app"} == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Application metrics endpoint is unavailable"

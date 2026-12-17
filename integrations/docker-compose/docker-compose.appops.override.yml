@@ -1,0 +1,21 @@
+# Optional non-invasive Docker Compose override for connecting an existing Compose app to AppOps Local.
+# Keep your application's original compose.yaml untouched.
+# Attach: docker compose -f compose.yaml -f docker-compose.appops.override.yml up -d
+# Detach: docker compose -f compose.yaml up -d
+networks:
+  appops-net:
+    external: true
+    name: appops-local_appops-net
+
+services:
+  web:
+    networks:
+      - default
+      - appops-net
+    environment:
+      - OTEL_SERVICE_NAME=my-compose-app
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://appops-otel-collector:4318
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_METRICS_EXPORTER=none
+      - OTEL_LOGS_EXPORTER=none

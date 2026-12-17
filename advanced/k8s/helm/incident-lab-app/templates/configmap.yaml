@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  OTEL_SERVICE_NAME: "cloud-incident-lab-advanced"
+  FAIL_FLAG_PATH: "/tmp/demo-fail"
+  DEP_FLAG_PATH: "/tmp/demo-dep-fail"

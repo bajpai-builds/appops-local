@@ -1,0 +1,57 @@
+{
+  "title": "SRE SLIs & Error Budget (Training 99% 7d SLO)",
+  "uid": "sre-slo-dashboard",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Availability SLI (Synthetic 5m)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sli:availability:ratio_rate5m", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" }
+    },
+    {
+      "id": 2,
+      "title": "Request-Success SLI (5m)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [{ "expr": "sli:request_success:ratio_rate5m", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" }
+    },
+    {
+      "id": 3,
+      "title": "Error Budget Remaining (Training 99% 7d)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [{ "expr": "slo:error_budget_remaining:7d", "refId": "A" }],
+      "datasource": { "type": "prometheus", "uid": "prometheus" }
+    },
+    {
+      "id": 4,
+      "title": "Request Rate & 5xx Error Rate (req/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sli:http_requests:rate5m", "legendFormat": "total_rps", "refId": "A" },
+        { "expr": "sli:http_errors:rate5m", "legendFormat": "5xx_rps", "refId": "B" }
+      ],
+      "datasource": { "type": "prometheus", "uid": "prometheus" }
+    },
+    {
+      "id": 5,
+      "title": "Latency Quantiles (p50 / p95 / p99)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sli:latency:p50_5m", "legendFormat": "p50", "refId": "A" },
+        { "expr": "sli:latency:p95_5m", "legendFormat": "p95", "refId": "B" },
+        { "expr": "sli:latency:p99_5m", "legendFormat": "p99", "refId": "C" }
+      ],
+      "datasource": { "type": "prometheus", "uid": "prometheus" }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+﻿=== CONTEXT ===
+kind-incident-lab
+=== PODS & SERVICES ===
+NAME                                    READY   STATUS    RESTARTS   AGE   IP           NODE                         NOMINATED NODE   READINESS GATES
+pod/incident-lab-app-67c48686bf-6rsxq   1/1     Running   0          14s   10.244.0.5   incident-lab-control-plane   <none>           <none>
+
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/incident-lab-app   ClusterIP   10.96.215.186   <none>        8000/TCP   14s   app=incident-lab-app
+
+=== DEPLOYMENT DESCRIBE ===
+Name:                   incident-lab-app
+Namespace:              incident-lab
+CreationTimestamp:      Thu, 17 Dec 2026 19:46:40 +0530
+Labels:                 <none>
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app=incident-lab-app
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=incident-lab-app
+  Containers:
+   app:
+    Image:      incident-lab-app:local
+    Port:       8000/TCP
+    Host Port:  0/TCP
+    Limits:
+      cpu:     250m
+      memory:  256Mi
+    Requests:
+      cpu:      50m
+      memory:   64Mi
+    Liveness:   http-get http://:8000/metrics delay=10s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health delay=5s timeout=1s period=5s #success=1 #failure=3
+    Environment:
+      SIMULATE_TOKEN:  <set to the key 'SIMULATE_TOKEN' in secret 'incident-lab-sim-secret'>  Optional: true
+    Mounts:
+      /tmp from tmp-dir (rw)
+  Volumes:
+   tmp-dir:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        
+    SizeLimit:     16Mi
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   incident-lab-app-67c48686bf (1/1 replicas created)
+Events:
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  14s   deployment-controller  Scaled up replica set incident-lab-app-67c48686bf from 0 to 1
+
+=== POD LOGS ===
+[2026-12-17 14:16:48 +0000] [1] [INFO] Starting gunicorn 26.0.0
+[2026-12-17 14:16:48 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[2026-12-17 14:16:48 +0000] [1] [INFO] Using worker: gthread
+[2026-12-17 14:16:48 +0000] [11] [INFO] Booting worker with pid: 11
+
+=== PORT-FORWARD /health ===
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Thu, 17 Dec 2026 14:16:57 GMT
+Connection: keep-alive
+Content-Type: application/json
+Content-Length: 16
+
+{"status":"ok"}
+
+=== PORT-FORWARD /metrics (first 10 lines) ===
+# HELP python_gc_objects_collected_total Objects collected during gc
+# TYPE python_gc_objects_collected_total counter
+python_gc_objects_collected_total{generation="0"} 615.0
+python_gc_objects_collected_total{generation="1"} 244.0
+python_gc_objects_collected_total{generation="2"} 0.0
+# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
+# TYPE python_gc_objects_uncollectable_total counter
+python_gc_objects_uncollectable_total{generation="0"} 0.0
+python_gc_objects_uncollectable_total{generation="1"} 0.0
+python_gc_objects_uncollectable_total{generation="2"} 0.0
+

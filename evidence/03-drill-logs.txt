@@ -1,0 +1,11 @@
+﻿app-1        | [2026-12-17 14:10:32 +0000] [1] [INFO] Starting gunicorn 26.0.0
+app-1        | [2026-12-17 14:10:32 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+app-1        | [2026-12-17 14:10:32 +0000] [1] [INFO] Using worker: gthread
+app-1        | [2026-12-17 14:10:32 +0000] [7] [INFO] Booting worker with pid: 7
+synthetic-1  | 2026-12-17 14:10:38,037 INFO incident_lab.synthetic Starting synthetic probe for http://app:8000/health
+app-1        | [2026-12-17 14:10:32 +0000] [1] [ERROR] Control server error: [Errno 30] Read-only file system: '/nonexistent'
+app-1        | 2026-12-17 14:12:17,235 INFO incident_lab.app Demo failure state updated: failure_enabled=True
+app-1        | 2026-12-17 14:13:02,438 INFO incident_lab.app Demo failure state updated: failure_enabled=False
+synthetic-1  | 2026-12-17 14:10:38,128 INFO incident_lab.synthetic Synthetic target state transition: INIT -> UP (HTTP 200)
+synthetic-1  | 2026-12-17 14:12:17,983 INFO incident_lab.synthetic Synthetic target state transition: UP -> DOWN (HTTP 503)
+synthetic-1  | 2026-12-17 14:13:02,917 INFO incident_lab.synthetic Synthetic target state transition: DOWN -> UP (HTTP 200)

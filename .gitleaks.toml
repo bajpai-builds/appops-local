@@ -1,0 +1,13 @@
+# Gitleaks configuration extending the built-in default rules.
+# Allows only the verified public CPython 3.12 release-manager OpenPGP key fingerprint
+# embedded in Trivy's upstream python:3.12-slim layer metadata (ENV GPG_KEY=...).
+title = "AppOps Local Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public CPython release OpenPGP fingerprint in upstream python:3.12-slim Trivy JSON"
+paths = ['''^advanced/security-reports/trivy-advanced-app\.json$''']
+regexTarget = "secret"
+regexes = ['''^7169605F62C751356D054A26A821E680E5FA6305$''']

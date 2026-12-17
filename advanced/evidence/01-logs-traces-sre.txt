@@ -1,0 +1,27 @@
+LOKI_READY: HTTP 503 Ingester not ready: waiting for 15s after being ready
+TEMPO_READY: HTTP 200 ready
+ALLOY_READY: HTTP 200 Alloy is ready.
+WORKFLOW_OK: HTTP 200 {"request_id":"0e938e8f742c4d84bda395b57df81513","status":"completed","steps":["validate_request","inventory_lookup","downstream_dependency"],"trace_id":"21357f0b1725f8f9d6e178f9642b4835"}
+
+WORKFLOW_DEP_FAIL: HTTP 502 {"error":"downstream dependency unavailable","failed_component":"downstream_dependency","request_id":"f859b664e3644191b8ade5f0b0e0b65a","status":"degraded","trace_id":"0043f4b4dfc4d925a65aed053e797ab2"}
+
+SIMULATE_500: HTTP 500 {"error":"internal server error","request_id":"fe593e564f144d8da6b82abf9185755c","trace_id":"cf2a86bebb26572fb58ff0fc02a95f88"}
+
+TEMPO_TRACE_HTTP=200
+TEMPO_ERROR_TRACE_SPANS=[{"name": "GET /api/workflow", "parentSpanId": "", "status": {"code": "STATUS_CODE_ERROR"}}, {"name": "validate_request", "parentSpanId": "VUAH3YMuL3o=", "status": {}}, {"name": "inventory_lookup", "parentSpanId": "VUAH3YMuL3o=", "status": {}}, {"name": "downstream_dependency", "parentSpanId": "VUAH3YMuL3o=", "status": {"message": "downstream payment service returned HTTP 503", "code": "STATUS_CODE_ERROR"}}]
+LOKI_SERVICES={"status":"success","data":["cloud-incident-lab-advanced","synthetic-probe"]}
+LOKI_CORRELATED_LOG_COUNT=2
+LOKI_CORRELATED_ENTRY={"timestamp": "2026-12-17T15:09:08.490+00:00", "level": "ERROR", "service": "cloud-incident-lab-advanced", "logger": "incident_lab.advanced", "message": "Downstream dependency failure in workflow", "request_id": "f859b664e3644191b8ade5f0b0e0b65a", "trace_id": "0043f4b4dfc4d925a65aed053e797ab2", "span_id": "cf63cff1d54aba55", "route": "/api/workflow", "exception_type": "RuntimeError", "exception_message": "downstream payment service returned HTTP 503"}
+LOKI_CORRELATED_ENTRY={"timestamp": "2026-12-17T15:09:08.490+00:00", "level": "INFO", "service": "cloud-incident-lab-advanced", "logger": "incident_lab.advanced", "message": "HTTP request completed", "request_id": "f859b664e3644191b8ade5f0b0e0b65a", "trace_id": "0043f4b4dfc4d925a65aed053e797ab2", "span_id": "554007dd832e2f7a", "route": "/api/workflow", "status_code": 502, "duration_ms": 31.95}
+PROMQL sli:http_requests:rate5m -> [{"metric": {"__name__": "sli:http_requests:rate5m"}, "value": [1797520156.543, "0.029428592881814087"]}]
+PROMQL sli:http_errors:rate5m -> [{"metric": {"__name__": "sli:http_errors:rate5m"}, "value": [1797520156.548, "0"]}]
+PROMQL sli:availability:ratio_rate5m -> [{"metric": {"__name__": "sli:availability:ratio_rate5m", "instance": "synthetic:9101", "job": "synthetic-probe"}, "value": [1797520156.551, "1"]}]
+PROMQL sli:request_success:ratio_rate5m -> []
+PROMQL sli:latency:p50_5m -> [{"metric": {"__name__": "sli:latency:p50_5m"}, "value": [1797520156.574, "0.0025"]}]
+PROMQL sli:latency:p95_5m -> [{"metric": {"__name__": "sli:latency:p95_5m"}, "value": [1797520156.576, "0.00475"]}]
+PROMQL sli:latency:p99_5m -> [{"metric": {"__name__": "sli:latency:p99_5m"}, "value": [1797520156.578, "0.00495"]}]
+PROMQL slo:error_budget_remaining:7d -> []
+GRAFANA_DS_PROMETHEUS: HTTP 200 {"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometheus API.","status":"OK"}
+GRAFANA_DS_LOKI: HTTP 200 {"message":"Data source successfully connected.","status":"OK"}
+GRAFANA_DS_TEMPO: HTTP 404 {"message":"Method not implemented","messageId":"plugin.notImplemented","statusCode":404,"traceID":""}
+GRAFANA_DASHBOARDS=[{"title": "Centralized Logs & Trace Correlation", "uid": "logs-traces-dashboard"}, {"title": "SRE SLIs & Error Budget (Training 99% 7d SLO)", "uid": "sre-slo-dashboard"}]

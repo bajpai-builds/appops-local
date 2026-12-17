@@ -1,0 +1,14 @@
+APP /health -> HTTP 200 {"status": "ok"}
+APP /metrics -> HTTP 200 (demo_http_* lines: 20)
+PROMETHEUS target job=demo-app health=up lastScrape=2026-12-17T14:11:26.867925202Z
+PROMETHEUS target job=synthetic-probe health=up lastScrape=2026-12-17T14:11:28.111800523Z
+PROMETHEUS rule=SyntheticURLDown state=inactive type=alerting
+PROMETHEUS rule=DemoAppMetricsUnavailable state=inactive type=alerting
+PROMQL synthetic_url_up -> [{"metric": {"__name__": "synthetic_url_up", "instance": "synthetic:9101", "job": "synthetic-probe"}, "value": [1797516695.103, "1"]}]
+PROMQL synthetic_probe_duration_seconds -> [{"metric": {"__name__": "synthetic_probe_duration_seconds", "instance": "synthetic:9101", "job": "synthetic-probe"}, "value": [1797516697.179, "0.0018608270002005156"]}]
+PROMQL up{job="demo-app"} -> [{"metric": {"__name__": "up", "instance": "app:8000", "job": "demo-app"}, "value": [1797516699.233, "1"]}]
+PROMQL sum(demo_http_requests_total{status="503"}) -> []
+ALERTMANAGER active_alerts=0
+GRAFANA /api/health -> {"database": "ok", "version": "11.2.0", "commit": "2a88694fd3ced0335bf3726cc5d0adc2d1858855"}
+GRAFANA datasource -> name=Prometheus uid=prometheus url=http://prometheus:9090 health={"details": {"application": "Prometheus", "features": {"rulerApiEnabled": false}}, "message": "Successfully queried the Prometheus API.", "status": "OK"}
+GRAFANA dashboard -> [{"title": "Cloud Incident Lab", "uid": "bg7jxvtx2zsaoe", "url": "/dashboards/f/bg7jxvtx2zsaoe/cloud-incident-lab"}, {"title": "Cloud Incident Lab", "uid": "cloud-incident-lab", "url": "/d/cloud-incident-lab/cloud-incident-lab"}]

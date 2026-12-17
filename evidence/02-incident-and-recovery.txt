@@ -1,0 +1,15 @@
+[2026-12-17T19:42:08+05:30] BASELINE: checking /health and metrics
+[2026-12-17T19:42:15+05:30] GET /health -> HTTP 200 {'status': 'ok'} | synthetic_url_up=1 | up_demo_app=1
+[2026-12-17T19:42:17+05:30] TRIGGER: POST /simulate/fail?enabled=1 -> HTTP 200 {'failure_enabled': True}
+[2026-12-17T19:42:21+05:30] IMMEDIATE CHECK: /health -> HTTP 503 {'status': 'unhealthy'} | /metrics -> HTTP 200
+[2026-12-17T19:42:31+05:30] DETECTED_PROBE_DOWN: synthetic_url_up=0 up_demo_app=1 503_total=3
+[2026-12-17T19:42:31+05:30] ALERT_PENDING: SyntheticURLDown state=pending up_demo_app=1
+[2026-12-17T19:42:44+05:30] ALERTMANAGER_RECEIVED: [{"alertname": "SyntheticURLDown", "severity": "critical", "state": "active", "startsAt": "2026-12-17T14:12:38.217Z"}]
+[2026-12-17T19:42:56+05:30] ALERT_FIRING: SyntheticURLDown state=firing 503_total=8 up_demo_app=1
+[2026-12-17T19:43:00+05:30] GRAFANA_QUERY_DURING_OUTAGE: [[1797516780370], [0]]
+[2026-12-17T19:43:02+05:30] REMEDIATE: POST /simulate/fail?enabled=0 -> HTTP 200 {'failure_enabled': False}
+[2026-12-17T19:43:04+05:30] POST_REMEDIATE_HEALTH: GET /health -> HTTP 200 {'status': 'ok'}
+[2026-12-17T19:43:10+05:30] PROBE_RECOVERED: synthetic_url_up=1
+[2026-12-17T19:43:10+05:30] ALERT_RESOLVED_PROMETHEUS: SyntheticURLDown state=inactive
+[2026-12-17T19:43:10+05:30] ALERTMANAGER_CLEARED: active_alerts=0
+[2026-12-17T19:43:12+05:30] TOTAL_DRILL_SECONDS=57.52
