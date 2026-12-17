@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import urllib.parse
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -46,10 +46,14 @@ def calculate_slo_metrics(availability_ratio: float | None, slo_target_percent: 
 
 
 def _prom_query_scalar(prom_port: int, expr: str, timeout: float = 3.0) -> float | None:
-    url = f"http://127.0.0.1:{prom_port}/api/v1/query?" + urllib.parse.urlencode({"query": expr})
+    path = "/api/v1/query?" + urllib.parse.urlencode({"query": expr})
+    conn = http.client.HTTPConnection("127.0.0.1", int(prom_port), timeout=timeout)
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as resp:  # noqa: S310
-            payload = json.loads(resp.read().decode("utf-8"))
+        conn.request("GET", path)
+        resp = conn.getresponse()
+        if resp.status >= 400:
+            return None
+        payload = json.loads(resp.read().decode("utf-8"))
         if payload.get("status") != "success":
             return None
         results = payload.get("data", {}).get("result", [])
@@ -58,6 +62,8 @@ def _prom_query_scalar(prom_port: int, expr: str, timeout: float = 3.0) -> float
         return float(results[0]["value"][1])
     except Exception:  # noqa: BLE001
         return None
+    finally:
+        conn.close()
 
 
 def evaluate_app_sre(app: dict[str, Any], prom_port: int = 9090) -> dict[str, Any]:

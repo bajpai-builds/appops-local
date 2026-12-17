@@ -1,5 +1,6 @@
 """Runtime operations: doctor diagnostics, Compose up/down, status, and log queries."""
 
+import http.client
 import json
 import os
 from pathlib import Path
@@ -9,9 +10,7 @@ import shutil
 import socket
 import subprocess
 from typing import Any
-import urllib.error
 import urllib.parse
-import urllib.request
 
 from appops.core.generator import RUNTIME_DIR_NAME, generate_runtime_artifacts
 
@@ -193,8 +192,19 @@ def appops_down(
 
 
 def _http_json(url: str, timeout: float = 3.0) -> Any:
-    with urllib.request.urlopen(url, timeout=timeout) as r:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "http" or parsed.hostname != "127.0.0.1":
+        raise ValueError(f"Refusing non-local HTTP query: {url}")
+    path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+    conn = http.client.HTTPConnection("127.0.0.1", int(parsed.port or 80), timeout=timeout)
+    try:
+        conn.request("GET", path)
+        r = conn.getresponse()
+        if r.status >= 400:
+            raise RuntimeError(f"HTTP {r.status} from local observability endpoint")
         return json.loads(r.read().decode("utf-8"))
+    finally:
+        conn.close()
 
 
 def get_status(config: dict[str, Any], root_dir: Path) -> dict[str, Any]:

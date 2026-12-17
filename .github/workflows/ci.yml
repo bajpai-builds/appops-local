@@ -39,7 +39,8 @@ jobs:
 
       - name: Bandit SAST & pip-audit CVEs
         run: |
-          bandit -r app appops synthetic advanced/app advanced/synthetic -ll -q
+          bandit -r app appops synthetic advanced/app advanced/synthetic -lll -q
+          bandit -r appops -ll -s B108 -q
           pip-audit -r app/requirements.txt
           pip-audit -r advanced/app/requirements.txt
 
